@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>語音朗讀</title>
+<style>
+  body { margin: 0; padding: 8px; font-family: "Microsoft JhengHei", sans-serif; }
+  .btn {
+    padding: 6px 14px;
+    margin-right: 8px;
+    border: 1px solid hsl(200, 100%, 30%);
+    border-radius: 20px;
+    background: #fff;
+    color: hsl(200, 100%, 30%);
+    font-size: 15px;
+    cursor: pointer;
+  }
+  .btn:hover { background: hsl(200, 100%, 30%); color: #fff; }
+  #msg { font-size: 13px; color: #666; margin-left: 4px; }
+</style>
+</head>
+<body>
+  <button type="button" class="btn" id="play">🔊 朗讀</button>
+  <button type="button" class="btn" id="stop">⏹ 停止</button>
+  <span id="msg"></span>
+
+<script>
+var TEXT = "房子因欠稅被查封，沒工作又有房貸能否分期？不能一次完納，欲辦理分期繳納，本分署會依「行政執行事件核准分期繳納執行金額實施要點」之規定，簽請核准後，同意分期按月繳納，查封之房屋作為擔保品，暫不進行後續拍賣程序。";
+
+var msg = document.getElementById('msg');
+if (!('speechSynthesis' in window)) {
+  msg.textContent = '此瀏覽器不支援朗讀';
+  document.getElementById('play').disabled = true;
+}
+
+document.getElementById('play').onclick = function () {
+  speechSynthesis.cancel();
+  var u = new SpeechSynthesisUtterance(TEXT);
+  u.lang = 'zh-TW';
+  u.rate = 1;
+  var v = speechSynthesis.getVoices().filter(function (x) {
+    return x.lang.replace('_', '-').indexOf('zh') === 0;
+  });
+  if (v.length) u.voice = v.find(function (x) { return x.lang.indexOf('TW') > -1; }) || v[0];
+  u.onstart = function () { msg.textContent = '朗讀中…'; };
+  u.onend = function () { msg.textContent = ''; };
+  speechSynthesis.speak(u);
+};
+
+document.getElementById('stop').onclick = function () {
+  speechSynthesis.cancel();
+  msg.textContent = '';
+};
+</script>
+</body>
+</html>
